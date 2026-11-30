@@ -144,7 +144,7 @@ $('btnLogout').addEventListener('click', async () => {
 });
 
 const CARGAR = {
-  control: cargarControl, pantalla: cargarPantalla, registro: () => cargarEventos(1), estadisticas: cargarEstadisticas,
+  control: () => { cargarControl(); cargarAjuste(); }, pantalla: cargarPantalla, registro: () => cargarEventos(1), estadisticas: cargarEstadisticas,
   sistema: cargarSalud, auditoria: () => cargarAuditoria(1), usuarios: cargarUsuarios,
 };
 const PESTANA_BASE = 'whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition';
@@ -241,6 +241,54 @@ async function cargarControl() {
     mensaje('msgControl', err.message, 'error');
   }
 }
+
+// ---------------------------------------------------------------------
+// Ajuste de entradas y salidas del dia
+// ---------------------------------------------------------------------
+let personasAhora = null;
+async function cargarAjuste() {
+  try {
+    const [{ ajuste }, estado] = await Promise.all([api('GET', '/api/admin/ajuste-dia'), fetch('/api/estado').then((r) => r.json())]);
+    personasAhora = estado.personasActuales;
+    $('btnQuitarAjuste').hidden = !ajuste;
+    $('ajusteEstado').textContent = ajuste
+      ? `Ajuste activo de hoy (por ${ajuste.usuario}): se partió de ${ajuste.entradas} entradas y ${ajuste.salidas} salidas.`
+      : 'Sin ajuste: la web muestra los totales que informa el ESP32.';
+  } catch (err) {
+    mensaje('msgAjuste', err.message, 'error');
+  }
+}
+
+$('btnCalcSalidas').addEventListener('click', () => {
+  const f = $('formAjuste');
+  const e = parseInt(f.entradas.value, 10);
+  if (Number.isNaN(e) || personasAhora === null) return mensaje('msgAjuste', 'Cargá primero las entradas', 'error');
+  f.salidas.value = Math.max(0, e - personasAhora);
+  mensaje('msgAjuste', `Salidas = ${e} entradas − ${personasAhora} personas adentro`);
+});
+
+$('formAjuste').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  try {
+    await api('PUT', '/api/admin/ajuste-dia', { entradas: parseInt(f.entradas.value, 10), salidas: parseInt(f.salidas.value, 10) });
+    mensaje('msgAjuste', 'Listo: la web ya muestra los valores corregidos.');
+    cargarAjuste(); cargarControl();
+  } catch (err) {
+    mensaje('msgAjuste', err.message, 'error');
+  }
+});
+
+$('btnQuitarAjuste').addEventListener('click', async () => {
+  if (!confirm('¿Quitar el ajuste y volver a los totales que informa el ESP32?')) return;
+  try {
+    await api('DELETE', '/api/admin/ajuste-dia', {});
+    mensaje('msgAjuste', 'Ajuste quitado.');
+    cargarAjuste(); cargarControl();
+  } catch (err) {
+    mensaje('msgAjuste', err.message, 'error');
+  }
+});
 
 async function enviarComando(cuerpo, descripcion) {
   try {

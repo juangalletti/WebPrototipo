@@ -8,6 +8,7 @@ import { rutasDispositivo } from './rutas/dispositivo.js';
 import { rutasPublicas } from './rutas/publico.js';
 import { rutasAdmin } from './rutas/admin.js';
 import { cargarPantalla } from './pantalla.js';
+import { cargarAjuste } from './ajuste.js';
 
 const PUERTO = process.env.PORT || 3000;
 const CARPETA_PUBLICA = fileURLToPath(new URL('../public', import.meta.url));
@@ -16,6 +17,7 @@ await iniciarBase();
 await crearAdminInicial();
 await cargarEstadoConexion();
 await cargarPantalla();
+await cargarAjuste();
 vigilarConexion();
 
 const app = express();

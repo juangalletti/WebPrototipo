@@ -87,6 +87,19 @@
           <p class="mensaje mt-3" id="msgControl" role="status"></p>
       </div>
 
+      <form class="tarjeta p-6" id="formAjuste">
+        <h2 class="titulo-tarjeta">Ajustar entradas y salidas de hoy</h2>
+        <p class="mt-1 subtitulo">Corrige los totales del día que muestra la web sin tocar el ESP32; los pasos nuevos se siguen sumando. Vale solo para hoy.</p>
+        <div class="mt-4 flex flex-wrap items-end gap-3">
+          <label class="campo">Entradas <input class="entrada w-28" type="number" name="entradas" min="0" max="100000" step="1" required></label>
+          <label class="campo">Salidas <input class="entrada w-28" type="number" name="salidas" min="0" max="100000" step="1" required></label>
+          <button class="boton" type="button" id="btnCalcSalidas">Calcular salidas</button>          <button class="boton-primario" type="submit">Aplicar</button>
+          <button class="boton-peligro" type="button" id="btnQuitarAjuste" hidden>Quitar ajuste</button>
+        </div>
+        <p class="mt-2 subtitulo" id="ajusteEstado"></p>
+        <p class="mensaje mt-3" id="msgAjuste" role="status"></p>
+      </form>
+
       <div class="tarjeta overflow-hidden">
         <div class="px-6 pt-5 pb-3"><h2 class="titulo-tarjeta">Últimas órdenes</h2></div>
         <div class="overflow-x-auto"><table class="tabla">

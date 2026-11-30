@@ -5,6 +5,7 @@ import { infoConexion } from '../estado.js';
 import { ocupacionPorHoraHoy } from '../estadisticas.js';
 import { obtenerClima } from '../clima.js';
 import { estadoPantalla } from '../pantalla.js';
+import { entradasSalidas } from '../ajuste.js';
 
 export const rutasPublicas = Router();
 
@@ -12,13 +13,14 @@ rutasPublicas.get('/estado', async (req, res) => {
   const [fila] = await query('SELECT datos FROM estado_central WHERE id = 1');
   const d = fila ? fila.datos : null;
   const conexion = infoConexion();
+  const es = entradasSalidas(d);   // con el ajuste del dia, si un administrador lo cargo
 
   res.json({
     ...conexion,
     hayDatos: Boolean(d),
     personasActuales: d ? d.personas : null,
-    entradas: d ? d.entradas : null,
-    salidas: d ? d.salidas : null,
+    entradas: es.entradas,
+    salidas: es.salidas,
     maximoHistorico: d ? d.maximoHistorico : null,
     historialSemana: d && Array.isArray(d.historialSemana) ? d.historialSemana : [0, 0, 0, 0, 0],
     // El sensor solo se considera OK si el nodo central esta en linea y ve el enlace RF

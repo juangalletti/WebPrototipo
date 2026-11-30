@@ -8,6 +8,7 @@ import {
 import { infoConexion } from '../estado.js';
 import { fechaValida, TIPOS_EVENTO, estadisticasRango, listarEventos, hoyLocal } from '../estadisticas.js';
 import { MODOS, LARGO_MENSAJE, SIN_CENTRAL_SEG, configPantalla, guardarPantalla, estadoPantalla } from '../pantalla.js';
+import { ajusteActual, guardarAjuste, borrarAjuste } from '../ajuste.js';
 
 export const rutasAdmin = Router();
 
@@ -165,6 +166,32 @@ rutasAdmin.get('/salud', requiereAdmin, async (req, res) => {
     desconexiones7dias: desconexiones,
     conexiones,
   });
+});
+
+// ---------------------------------------------------------------------
+// Ajuste de las entradas y salidas del dia (no toca el ESP32; ver src/ajuste.js)
+// ---------------------------------------------------------------------
+rutasAdmin.get('/ajuste-dia', requiereAdmin, (req, res) => res.json({ ajuste: ajusteActual() }));
+
+rutasAdmin.put('/ajuste-dia', requiereAdmin, async (req, res) => {
+  const { entradas, salidas } = req.body || {};
+  const valido = (v) => Number.isInteger(v) && v >= 0 && v <= 100000;
+  if (!valido(entradas) || !valido(salidas)) {
+    return res.status(400).json({ error: 'Entradas y salidas tienen que ser enteros entre 0 y 100000' });
+  }
+  if (salidas > entradas) return res.status(400).json({ error: 'Las salidas no pueden superar a las entradas' });
+  const [fila] = await query('SELECT datos FROM estado_central WHERE id = 1');
+  if (!fila) return res.status(409).json({ error: 'El ESP32 todavía no envió datos' });
+  const d = fila.datos;
+  await guardarAjuste(entradas, salidas, { entradas: d.entradas, salidas: d.salidas }, req.usuario);
+  await auditar(req.usuario, 'ajustar_dia', `entradas ${d.entradas} → ${entradas}, salidas ${d.salidas} → ${salidas}`);
+  res.json({ ajuste: ajusteActual() });
+});
+
+rutasAdmin.delete('/ajuste-dia', requiereAdmin, async (req, res) => {
+  await borrarAjuste();
+  await auditar(req.usuario, 'quitar_ajuste_dia');
+  res.json({ ok: true });
 });
 
 // ---------------------------------------------------------------------
