@@ -31,6 +31,7 @@ let enMantenimiento = false;
 const TEXTOS_MANTENIMIENTO = {
   manual: ['Estamos realizando tareas de mantenimiento en el sistema.', 'Volvemos en breve'],
   sin_central: ['Estamos restableciendo la conexión con el contador de personas.', 'Esperando señal del nodo central…'],
+  sin_pasillo: ['Estamos restableciendo la conexión con el sensor del pasillo.', 'Esperando señal del nodo del pasillo…'],
   sin_servidor: ['Estamos restableciendo la conexión con el servidor.', 'Reintentando conexión…'],
 };
 

@@ -20,6 +20,7 @@ let ultimoContacto = null;   // Date del ultimo sync del ESP32
 let enLinea = false;
 let ultimoBootId = null;
 let ultimoEnlaceRF = null;
+let pasilloSinSenalDesde = null;   // Date en que el ESP32 empezo a informar el enlace RF caido
 
 function registrar(tipo, detalle = null) {
   return query('INSERT INTO conexiones (tipo, detalle) VALUES ($1, $2)', [tipo, detalle]);
@@ -32,6 +33,8 @@ export async function cargarEstadoConexion() {
   ultimoContacto = new Date(filas[0].actualizado);
   ultimoBootId = filas[0].datos.bootId ?? null;
   ultimoEnlaceRF = filas[0].datos.enlaceRF ?? null;
+  // Si ya estaba sin enlace, se cuenta desde el arranque del servidor (no se sabe desde cuando)
+  if (ultimoEnlaceRF === false) pasilloSinSenalDesde = new Date();
   enLinea = Date.now() - ultimoContacto.getTime() < FUERA_DE_LINEA_MS;
 }
 
@@ -49,6 +52,8 @@ export async function contactoCentral(datos) {
   if (ultimoEnlaceRF !== null && datos.enlaceRF !== ultimoEnlaceRF) {
     await registrar(datos.enlaceRF ? 'sensor_conectado' : 'sensor_sin_senal');
   }
+  if (datos.enlaceRF === false) pasilloSinSenalDesde ??= new Date();
+  else pasilloSinSenalDesde = null;
   ultimoContacto = new Date();
   ultimoBootId = datos.bootId;
   ultimoEnlaceRF = datos.enlaceRF;
@@ -68,5 +73,7 @@ export function infoConexion() {
   return {
     centralEnLinea: enLinea,
     ultimoContactoSeg: ultimoContacto ? Math.round((Date.now() - ultimoContacto.getTime()) / 1000) : null,
+    // Segundos que lleva el nodo del pasillo sin enlace con el central (null si esta conectado)
+    pasilloSinSenalSeg: pasilloSinSenalDesde ? Math.round((Date.now() - pasilloSinSenalDesde.getTime()) / 1000) : null,
   };
 }

@@ -1,11 +1,12 @@
 // Modo de la pantalla publica (dashboard): normal o mantenimiento.
-// - automatico: dashboard normal; pasa solo a mantenimiento si el ESP32 deja de reportar.
+// - automatico: dashboard normal; pasa solo a mantenimiento si el ESP32 deja de reportar
+//   o si el ESP32 reporta pero no recibe nada del nodo del pasillo.
 // - mantenimiento: el administrador lo fuerza (por ejemplo, mientras trabajan en el hardware).
 // Se guarda en la tabla configuracion para que sobreviva a los reinicios del servidor.
 import { query, ZONA } from './db.js';
 
 export const MODOS = ['automatico', 'mantenimiento'];
-export const SIN_CENTRAL_SEG = 120;   // sin noticias del ESP32 durante este tiempo => mantenimiento automatico
+export const SIN_CENTRAL_SEG = 120;   // sin noticias del ESP32 (o del pasillo) durante este tiempo => mantenimiento automatico
 export const LARGO_MENSAJE = 140;
 
 let config = { modo: 'automatico', mensaje: '', usuario: null, actualizado: null };
@@ -45,5 +46,9 @@ export function estadoPantalla(conexion) {
   if (config.modo === 'mantenimiento') return { modo: 'mantenimiento', motivo: 'manual', mensaje: config.mensaje };
   const seg = conexion.ultimoContactoSeg;
   if (seg === null || seg > SIN_CENTRAL_SEG) return { modo: 'mantenimiento', motivo: 'sin_central', mensaje: config.mensaje };
+  // El central responde pero no recibe nada del nodo del pasillo: el conteo no se actualiza
+  if (conexion.pasilloSinSenalSeg !== null && conexion.pasilloSinSenalSeg > SIN_CENTRAL_SEG) {
+    return { modo: 'mantenimiento', motivo: 'sin_pasillo', mensaje: config.mensaje };
+  }
   return { modo: 'normal', motivo: null, mensaje: '' };
 }

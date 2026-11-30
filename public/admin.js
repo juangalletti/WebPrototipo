@@ -172,6 +172,7 @@ const AHORA_PANTALLA = {
   normal: ['● Dashboard normal', 'pastilla-ok', 'El nodo central está reportando y la pantalla muestra la ocupación.'],
   manual: ['🛠 Mantenimiento (manual)', 'pastilla-aviso', 'Un administrador eligió el modo mantenimiento. Pasá a Automático para volver al dashboard.'],
   sin_central: ['⚠ Mantenimiento automático', 'pastilla-mal', 'El nodo central no reporta hace más de 2 minutos. La pantalla vuelve sola al dashboard cuando se recupere.'],
+  sin_pasillo: ['⚠ Mantenimiento automático', 'pastilla-mal', 'El nodo central está en línea, pero no recibe señal del nodo del pasillo hace más de 2 minutos. La pantalla vuelve sola cuando se recupere.'],
 };
 
 // completo = true: también rellena el formulario (al abrir la pestaña); false: solo el estado actual
