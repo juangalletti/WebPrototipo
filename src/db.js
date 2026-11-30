@@ -86,6 +86,14 @@ const ESQUEMA = [
      hash    TEXT NOT NULL,
      creado  TIMESTAMPTZ NOT NULL DEFAULT now()
    )`,
+
+  // Ajustes que se cambian desde el panel (por ahora, el modo de la pantalla publica)
+  `CREATE TABLE IF NOT EXISTS configuracion (
+     clave       TEXT PRIMARY KEY,
+     valor       TEXT NOT NULL,
+     usuario     TEXT,
+     actualizado TIMESTAMPTZ NOT NULL DEFAULT now()
+   )`,
 ];
 
 export async function iniciarBase() {

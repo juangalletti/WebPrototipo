@@ -4,6 +4,7 @@ import { query } from '../db.js';
 import { infoConexion } from '../estado.js';
 import { ocupacionPorHoraHoy } from '../estadisticas.js';
 import { obtenerClima } from '../clima.js';
+import { estadoPantalla } from '../pantalla.js';
 
 export const rutasPublicas = Router();
 
@@ -23,6 +24,7 @@ rutasPublicas.get('/estado', async (req, res) => {
     // El sensor solo se considera OK si el nodo central esta en linea y ve el enlace RF
     sensorConectado: Boolean(d && conexion.centralEnLinea && d.enlaceRF),
     ocupacionPorHora: await ocupacionPorHoraHoy(),
+    pantalla: estadoPantalla(conexion),   // normal o mantenimiento (ver src/pantalla.js)
   });
 });
 

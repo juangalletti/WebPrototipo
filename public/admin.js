@@ -144,7 +144,7 @@ $('btnLogout').addEventListener('click', async () => {
 });
 
 const CARGAR = {
-  control: cargarControl, registro: () => cargarEventos(1), estadisticas: cargarEstadisticas,
+  control: cargarControl, pantalla: cargarPantalla, registro: () => cargarEventos(1), estadisticas: cargarEstadisticas,
   sistema: cargarSalud, auditoria: () => cargarAuditoria(1), usuarios: cargarUsuarios,
 };
 const PESTANA_BASE = 'whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition';
@@ -162,7 +162,50 @@ function abrirPestana(nombre) {
   CARGAR[nombre]();
   // Control y salud se refrescan solos para ver cuando el ESP32 aplica una orden
   if (nombre === 'control' || nombre === 'sistema') temporizador = setInterval(CARGAR[nombre], 3000);
+  if (nombre === 'pantalla') temporizador = setInterval(() => cargarPantalla(false), 3000);
 }
+
+// ---------------------------------------------------------------------
+// Dashboard publico: automatico o mantenimiento
+// ---------------------------------------------------------------------
+const AHORA_PANTALLA = {
+  normal: ['● Dashboard normal', 'pastilla-ok', 'El nodo central está reportando y la pantalla muestra la ocupación.'],
+  manual: ['🛠 Mantenimiento (manual)', 'pastilla-aviso', 'Un administrador eligió el modo mantenimiento. Pasá a Automático para volver al dashboard.'],
+  sin_central: ['⚠ Mantenimiento automático', 'pastilla-mal', 'El nodo central no reporta hace más de 2 minutos. La pantalla vuelve sola al dashboard cuando se recupere.'],
+};
+
+// completo = true: también rellena el formulario (al abrir la pestaña); false: solo el estado actual
+async function cargarPantalla(completo = true) {
+  try {
+    const p = await api('GET', '/api/admin/pantalla');
+    const [texto, clase, detalle] = AHORA_PANTALLA[p.ahora.modo === 'normal' ? 'normal' : p.ahora.motivo];
+    $('pAhora').className = clase;
+    $('pAhora').textContent = texto;
+    $('pAhoraDetalle').textContent = detalle;
+    $('pUltimo').textContent = p.actualizado ? `Último cambio: ${p.usuario || '—'} el ${p.actualizado}` : '';
+    if (completo) {
+      const f = $('formPantalla');
+      f.modo.value = p.modo;
+      f.mensaje.value = p.mensaje || '';
+    }
+  } catch (err) {
+    mensaje('msgPantalla', err.message, 'error');
+  }
+}
+
+$('formPantalla').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  try {
+    await api('PUT', '/api/admin/pantalla', { modo: f.modo.value, mensaje: f.mensaje.value });
+    mensaje('msgPantalla', f.modo.value === 'mantenimiento'
+      ? 'Listo: la pantalla pasa a mantenimiento.'
+      : 'Listo: la pantalla vuelve al modo automático.');
+    cargarPantalla(false);
+  } catch (err) {
+    mensaje('msgPantalla', err.message, 'error');
+  }
+});
 
 document.querySelectorAll('nav [role=tab]').forEach((b) => {
   b.addEventListener('click', () => abrirPestana(b.dataset.panel));

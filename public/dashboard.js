@@ -20,11 +20,56 @@ function setVivo(estado) {
   $('vivoTexto').textContent = { ok: 'En vivo', mal: 'Fuera de línea', espera: 'Conectando…' }[estado];
 }
 
+// ---------------------------------------------------------------------
+// Pantalla de mantenimiento: la pide el servidor (modo manual o nodo central caido)
+// o la decide la pagina si el servidor no responde durante 1 minuto.
+// ---------------------------------------------------------------------
+const FALLOS_SIN_SERVIDOR = 30;   // 30 consultas fallidas x 2 s = 1 minuto
+let fallosSeguidos = 0;
+let enMantenimiento = false;
+
+const TEXTOS_MANTENIMIENTO = {
+  manual: ['Estamos realizando tareas de mantenimiento en el sistema.', 'Volvemos en breve'],
+  sin_central: ['Estamos restableciendo la conexión con el contador de personas.', 'Esperando señal del nodo central…'],
+  sin_servidor: ['Estamos restableciendo la conexión con el servidor.', 'Reintentando conexión…'],
+};
+
+function aplicarPantalla(p) {
+  const mant = p.modo === 'mantenimiento';
+  if (mant) {
+    const [mensaje, estado] = TEXTOS_MANTENIMIENTO[p.motivo] || TEXTOS_MANTENIMIENTO.manual;
+    $('mantMensaje').textContent = p.mensaje || mensaje;
+    $('mantEstado').textContent = estado;
+  }
+  if (mant === enMantenimiento) return;
+  enMantenimiento = mant;
+  $('vistaMantenimiento').hidden = !mant;
+  $('vistaNormal').hidden = mant;
+  const video = $('mantVideo');
+  if (mant) video.play().catch(() => {}); else video.pause();
+  if (mant) {
+    actualizarReloj();
+    $('vivoPunto').className = 'relative inline-flex size-2.5 rounded-full bg-amber-400';
+    $('vivoPulso').className = 'hidden';
+    $('vivoTexto').textContent = 'Mantenimiento';
+  }
+}
+
+function actualizarReloj() {
+  if (!enMantenimiento) return;
+  const ahora = new Date();
+  $('mantHora').textContent = ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  $('mantFecha').textContent = ahora.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
 async function actualizar() {
   try {
     const res = await fetch('/api/estado');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const d = await res.json();
+    fallosSeguidos = 0;
+    aplicarPantalla(d.pantalla || { modo: 'normal' });
+    if (enMantenimiento) return;   // no se dibujan graficos ocultos
     const mostrar = (v) => (v === null ? '--' : v);
     $('personasActuales').textContent = mostrar(d.personasActuales);
     $('entradas').textContent = mostrar(d.entradas);
@@ -56,8 +101,12 @@ async function actualizar() {
       ? `Último dato del ESP32: ${haceCuanto(d.ultimoContactoSeg)}`
       : 'El ESP32 todavía no envió datos.';
   } catch (err) {
-    setVivo('mal');
-    $('vivoTexto').textContent = 'Sin conexión';
+    fallosSeguidos++;
+    if (fallosSeguidos >= FALLOS_SIN_SERVIDOR) aplicarPantalla({ modo: 'mantenimiento', motivo: 'sin_servidor' });
+    if (!enMantenimiento) {
+      setVivo('mal');
+      $('vivoTexto').textContent = 'Sin conexión';
+    }
   }
 }
 
@@ -79,14 +128,20 @@ async function actualizarClima() {
     $('climaHora').textContent = `Actualizado ${c.medido.slice(11, 16)} h`;
     $('clima').hidden = false;
     $('climaError').hidden = true;
+    $('mantClimaIcono').textContent = c.icono;
+    $('mantClimaTemp').textContent = c.temperatura;
+    $('mantClimaDesc').textContent = c.descripcion;
+    $('mantClima').hidden = false;
   } catch (err) {
     $('clima').hidden = true;
     $('climaError').hidden = false;
     $('climaHora').textContent = '';
+    $('mantClima').hidden = true;
   }
 }
 
 actualizar();
 setInterval(actualizar, 2000);
+setInterval(actualizarReloj, 1000);
 actualizarClima();
 setInterval(actualizarClima, 5 * 60 * 1000);

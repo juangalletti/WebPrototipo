@@ -7,6 +7,7 @@ import {
 } from '../auth.js';
 import { infoConexion } from '../estado.js';
 import { fechaValida, TIPOS_EVENTO, estadisticasRango, listarEventos, hoyLocal } from '../estadisticas.js';
+import { MODOS, LARGO_MENSAJE, SIN_CENTRAL_SEG, configPantalla, guardarPantalla, estadoPantalla } from '../pantalla.js';
 
 export const rutasAdmin = Router();
 
@@ -164,6 +165,25 @@ rutasAdmin.get('/salud', requiereAdmin, async (req, res) => {
     desconexiones7dias: desconexiones,
     conexiones,
   });
+});
+
+// ---------------------------------------------------------------------
+// Pantalla publica: automatico o mantenimiento
+// ---------------------------------------------------------------------
+rutasAdmin.get('/pantalla', requiereAdmin, (req, res) => {
+  res.json({ ...configPantalla(), ahora: estadoPantalla(infoConexion()), sinCentralSeg: SIN_CENTRAL_SEG, largoMensaje: LARGO_MENSAJE });
+});
+
+rutasAdmin.put('/pantalla', requiereAdmin, async (req, res) => {
+  const { modo, mensaje = '' } = req.body || {};
+  if (!MODOS.includes(modo)) return res.status(400).json({ error: 'Modo invalido' });
+  if (typeof mensaje !== 'string' || mensaje.length > LARGO_MENSAJE) {
+    return res.status(400).json({ error: `El mensaje puede tener hasta ${LARGO_MENSAJE} caracteres` });
+  }
+  const texto = mensaje.trim();
+  await guardarPantalla(modo, texto, req.usuario);
+  await auditar(req.usuario, 'cambiar_pantalla', texto ? `${modo}: ${texto}` : modo);
+  res.json({ ...configPantalla(), ahora: estadoPantalla(infoConexion()) });
 });
 
 // ---------------------------------------------------------------------

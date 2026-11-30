@@ -55,6 +55,7 @@
     </div>
     <nav class="mt-6 flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Secciones">
       <button role="tab" data-panel="control">Control</button>
+      <button role="tab" data-panel="pantalla">Dashboard</button>
       <button role="tab" data-panel="registro">Registro</button>
       <button role="tab" data-panel="estadisticas">Estadísticas</button>
       <button role="tab" data-panel="sistema">Salud del sistema</button>
@@ -93,6 +94,50 @@
           <tbody id="tablaComandos"></tbody>
         </table></div>
       </div>
+    </section>
+
+    <!-- Dashboard publico: automatico o mantenimiento -->
+    <section class="space-y-4" id="panel-pantalla" hidden>
+      <div class="tarjeta flex flex-wrap items-center gap-4 p-5">
+        <div>
+          <div class="etiqueta-dato">La pantalla pública muestra ahora</div>
+          <div class="mt-2"><span id="pAhora" class="pastilla-neutra">--</span></div>
+        </div>
+        <p class="subtitulo max-w-xl" id="pAhoraDetalle"></p>
+        <a class="boton ml-auto" href="/" target="_blank" rel="noopener">
+          <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+          Ver la pantalla
+        </a>
+      </div>
+
+      <form class="tarjeta p-6" id="formPantalla">
+        <h2 class="titulo-tarjeta">Modo de la pantalla</h2>
+        <p class="mt-1 subtitulo">Lo que elijas se aplica en la pantalla de la entrada en menos de 2 segundos, sin recargarla.</p>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          <label class="flex cursor-pointer gap-3 rounded-xl p-4 ring-1 ring-slate-200 has-[:checked]:bg-marca-50 has-[:checked]:ring-2 has-[:checked]:ring-marca-500 dark:ring-slate-700 dark:has-[:checked]:bg-marca-950/60">
+            <input type="radio" name="modo" value="automatico" class="mt-1 accent-marca-600">
+            <span>
+              <span class="block text-sm font-semibold">Automático</span>
+              <span class="mt-1 block subtitulo" id="pTextoAuto">Muestra el dashboard. Si el nodo central deja de reportar, pasa sola a mantenimiento y vuelve cuando se recupera.</span>
+            </span>
+          </label>
+          <label class="flex cursor-pointer gap-3 rounded-xl p-4 ring-1 ring-slate-200 has-[:checked]:bg-amber-50 has-[:checked]:ring-2 has-[:checked]:ring-amber-500 dark:ring-slate-700 dark:has-[:checked]:bg-amber-950/50">
+            <input type="radio" name="modo" value="mantenimiento" class="mt-1 accent-amber-600">
+            <span>
+              <span class="block text-sm font-semibold">Mantenimiento</span>
+              <span class="mt-1 block subtitulo">Muestra siempre la pantalla de mantenimiento. Usalo mientras trabajan en el hardware.</span>
+            </span>
+          </label>
+        </div>
+        <label class="campo mt-5">Mensaje de la pantalla de mantenimiento (opcional)
+          <input class="entrada" name="mensaje" maxlength="140" placeholder="Ej.: Estamos realizando tareas de mantenimiento. Volvemos en breve.">
+        </label>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button class="boton-primario" type="submit">Guardar</button>
+          <span class="subtitulo" id="pUltimo"></span>
+        </div>
+        <p class="mensaje mt-3" id="msgPantalla" role="status"></p>
+      </form>
     </section>
 
     <!-- Registro -->

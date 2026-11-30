@@ -34,7 +34,38 @@
 
 <main class="mx-auto mt-8 max-w-6xl px-4 pb-10 sm:px-6">
 
-  <div class="grid gap-4 lg:grid-cols-3">
+  <!-- Pantalla de mantenimiento: la activa el panel admin o la caida del nodo central -->
+  <section id="vistaMantenimiento" class="tarjeta flex flex-col items-center px-6 py-10 text-center sm:px-10" hidden>
+    <div class="w-full max-w-2xl overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 dark:ring-slate-700">
+      <!-- Video MP4 (liviano y nitido); el GIF queda como respaldo para navegadores sin video -->
+      <video id="mantVideo" class="block aspect-video h-auto w-full" width="1920" height="1080" poster="/mantenimiento.jpg"
+             autoplay muted loop playsinline preload="auto" aria-label="Animación de dos técnicos instalando el cartel de Potenciar">
+        <source src="/mantenimiento.mp4" type="video/mp4">
+        <img src="/mantenimiento.gif" alt="Animación de dos técnicos instalando el cartel de Potenciar" class="block h-auto w-full" width="1920" height="1080">
+      </video>
+    </div>
+    <h2 class="mt-8 text-3xl font-bold tracking-tight sm:text-4xl">Sistema en mantenimiento</h2>
+    <p id="mantMensaje" class="mt-3 max-w-2xl text-lg text-slate-600 dark:text-slate-300"></p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+      <div class="rounded-xl bg-slate-50 px-6 py-3 dark:bg-slate-800/50">
+        <div id="mantHora" class="text-4xl font-semibold tabular-nums tracking-tight">--:--</div>
+        <div id="mantFecha" class="subtitulo first-letter:uppercase"></div>
+      </div>
+      <div id="mantClima" class="flex items-center gap-3 rounded-xl bg-slate-50 px-6 py-3 dark:bg-slate-800/50" hidden>
+        <span id="mantClimaIcono" class="text-4xl leading-none" aria-hidden="true"></span>
+        <div class="text-left">
+          <div class="text-2xl font-semibold tabular-nums"><span id="mantClimaTemp"></span>°</div>
+          <div class="subtitulo">Neuquén · <span id="mantClimaDesc"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="mt-8 inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+      <span class="relative flex size-2.5"><span class="absolute inline-flex size-full animate-ping rounded-full bg-amber-400 opacity-75"></span><span class="relative inline-flex size-2.5 rounded-full bg-amber-500"></span></span>
+      <span id="mantEstado">Volvemos en breve</span>
+    </p>
+  </section>
+
+  <div id="vistaNormal" class="grid gap-4 lg:grid-cols-3">
 
     <!-- Ocupacion actual -->
     <section class="tarjeta flex flex-col p-6 lg:row-span-2">
